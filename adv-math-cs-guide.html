@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Mathematics for CS — Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080a;
+    --surface: #0d0f12;
+    --card: #111318;
+    --border: #1c1f27;
+    --accent: #b8f03c;
+    --accent2: #3ff0c0;
+    --accent3: #f07a45;
+    --text: #dfe1e5;
+    --muted: #5c6270;
+    --dim: #3a3f4a;
+    --heading: 'Playfair Display', serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.8; cursor: none; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1000; }
+  .cursor { position: fixed; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: difference; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(184,240,60,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left 0.12s ease, top 0.12s ease; }
+  .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 40px 0; z-index: 100; scrollbar-width: none; }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .sidebar-brand { padding: 0 20px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .sidebar-brand .tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+  .sidebar-brand h2 { font-family: var(--heading); font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .nav-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 20px; font-size: 12px; color: var(--muted); text-decoration: none; transition: color 0.2s, background 0.2s; line-height: 1.4; }
+  .nav-item:hover, .nav-item.active { color: var(--accent); background: rgba(184,240,60,0.05); }
+  .nav-num { font-family: var(--mono); font-size: 10px; color: var(--dim); flex-shrink: 0; margin-top: 2px; }
+  .nav-item:hover .nav-num { color: var(--accent); }
+  .main { margin-left: 220px; }
+  .hero { padding: 80px 64px 56px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(184,240,60,0.06) 0%, transparent 70%); pointer-events: none; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .hero-eyebrow::before { content: ''; display: block; width: 40px; height: 1px; background: var(--accent); }
+  .hero h1 { font-family: var(--heading); font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .meta-pill { font-family: var(--mono); font-size: 11px; padding: 5px 12px; border: 1px solid var(--border); color: var(--muted); border-radius: 2px; }
+  .meta-pill span { color: var(--accent2); }
+  .controls { padding: 28px 64px 0; display: flex; gap: 10px; }
+  .btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 18px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: none; border-radius: 2px; transition: all 0.2s; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(184,240,60,0.05); }
+  .content { padding: 0 64px 80px; }
+  .section-divider { display: flex; align-items: center; gap: 16px; padding: 52px 0 0; margin-bottom: 8px; }
+  .section-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 16px; overflow: hidden; transition: border-color 0.3s; }
+  .q-card:hover { border-color: var(--dim); }
+  .q-header { display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px; cursor: none; user-select: none; border-bottom: 1px solid transparent; transition: border-color 0.2s, background 0.2s; }
+  .q-card.open .q-header { border-bottom-color: var(--border); background: rgba(184,240,60,0.03); }
+  .q-num { font-family: var(--mono); font-size: 11px; color: var(--accent); background: rgba(184,240,60,0.1); border: 1px solid rgba(184,240,60,0.2); padding: 3px 9px; border-radius: 2px; flex-shrink: 0; margin-top: 2px; }
+  .q-title { font-family: var(--heading); font-size: 17px; font-weight: 700; flex: 1; line-height: 1.4; }
+  .q-toggle { width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); font-size: 18px; transition: all 0.25s; margin-top: 2px; }
+  .q-card.open .q-toggle { background: var(--accent); color: var(--bg); border-color: var(--accent); transform: rotate(45deg); }
+  .q-body { display: none; padding: 24px 24px 24px 60px; }
+  .q-card.open .q-body { display: block; }
+  .q-body p { margin-bottom: 12px; }
+  .q-body p:last-child { margin-bottom: 0; }
+  .q-body h4 { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); margin: 20px 0 8px; }
+  .q-body ul, .q-body ol { padding-left: 20px; margin-bottom: 12px; }
+  .q-body li { margin-bottom: 5px; }
+  .q-body li::marker { color: var(--accent); }
+  .math-block { background: #090b0f; border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 14px 18px; font-family: var(--mono); font-size: 12.5px; color: var(--accent2); margin: 12px 0; border-radius: 0 4px 4px 0; overflow-x: auto; line-height: 2; white-space: pre; }
+  .highlight-box { background: rgba(63,240,192,0.05); border: 1px solid rgba(63,240,192,0.15); border-radius: 4px; padding: 14px 18px; margin: 12px 0; font-size: 14px; }
+  .highlight-box.warn { background: rgba(240,122,69,0.05); border-color: rgba(240,122,69,0.2); }
+  .highlight-box.accent { background: rgba(184,240,60,0.05); border-color: rgba(184,240,60,0.2); }
+  .tag-inline { font-family: var(--mono); font-size: 12px; background: rgba(184,240,60,0.1); color: var(--accent); padding: 1px 7px; border-radius: 2px; }
+  .compare-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  .compare-table th { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .compare-table td { padding: 9px 12px; border-bottom: 1px solid rgba(30,33,40,0.6); vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .col-a { color: var(--accent2); }
+  .col-b { color: var(--accent3); }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 12px 0; }
+  .steps li { counter-increment: step; display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; }
+  .steps li::before { content: counter(step); font-family: var(--mono); font-size: 10px; color: var(--bg); background: var(--accent); min-width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; }
+  .progress-bar { position: fixed; top: 0; left: 220px; height: 2px; background: var(--accent); z-index: 200; transition: width 0.1s; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .q-card { animation: fadeUp 0.5s ease both; }
+  @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; } .hero, .content, .controls { padding-left: 20px; padding-right: 20px; } .q-body { padding-left: 20px; } .progress-bar { left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="tag">Study Guide</div>
+    <h2>Adv. Math for CS</h2>
+  </div>
+  <a href="#q1" class="nav-item"><span class="nav-num">01</span>PageRank Algorithm</a>
+  <a href="#q2" class="nav-item"><span class="nav-num">02</span>Entropy Computation</a>
+  <a href="#q3" class="nav-item"><span class="nav-num">03</span>KL Divergence vs Cross Entropy</a>
+  <a href="#q4" class="nav-item"><span class="nav-num">04</span>PageRank Applications</a>
+  <a href="#q5" class="nav-item"><span class="nav-num">05</span>Convex Sets & Functions</a>
+  <a href="#q6" class="nav-item"><span class="nav-num">06</span>Gradient Descent</a>
+  <a href="#q7" class="nav-item"><span class="nav-num">07</span>BGD vs SGD</a>
+  <a href="#q8" class="nav-item"><span class="nav-num">08</span>Beta-Binomial Model</a>
+  <a href="#q9" class="nav-item"><span class="nav-num">09</span>GD Iteration (Worked)</a>
+  <a href="#q10" class="nav-item"><span class="nav-num">10</span>Gradient Update (MSE)</a>
+  <a href="#q11" class="nav-item"><span class="nav-num">11</span>Convexity Check</a>
+  <a href="#q12" class="nav-item"><span class="nav-num">12</span>MCMC & Bayesian</a>
+  <a href="#q13" class="nav-item"><span class="nav-num">13</span>Bayesian Inference (Coin)</a>
+  <a href="#q14" class="nav-item"><span class="nav-num">14</span>MCMC Posterior Approx.</a>
+</aside>
+
+<main class="main">
+  <div class="hero">
+    <div class="hero-eyebrow">Important Questions — Full Answers</div>
+    <h1>Advanced Mathematics<br>for <em>Computer Science</em></h1>
+    <div class="hero-meta">
+      <div class="meta-pill"><span>14</span> Questions Covered</div>
+      <div class="meta-pill">Topics: <span>Info Theory · Optimization · Bayesian · MCMC</span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="expandAll()">Expand All</button>
+    <button class="btn" onclick="collapseAll()">Collapse All</button>
+  </div>
+
+  <div class="content">
+
+    <div class="section-divider"><span class="section-label">Information Theory & Graph Algorithms</span><div class="section-line"></div></div>
+
+    <!-- Q1 -->
+    <div class="q-card" id="q1">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q1</span>
+        <span class="q-title">Explain the PageRank Algorithm.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <p>PageRank is a link analysis algorithm developed by Larry Page and Sergey Brin at Google. It assigns a numerical weight to each webpage to measure its relative importance, based on the number and quality of links pointing to it.</p>
+
+        <h4>Core Idea</h4>
+        <p>A page is important if other important pages link to it. The rank of a page is shared equally among all outgoing links from it.</p>
+
+        <div class="math-block">PR(A) = (1−d)/N + d × Σ [ PR(Tᵢ) / C(Tᵢ) ]
+
+where:
+  d       = damping factor (typically 0.85)
+  N       = total number of pages
+  Tᵢ      = pages that link to page A
+  C(Tᵢ)  = number of outbound links from Tᵢ</div>
+
+        <h4>Algorithm Steps</h4>
+        <ol class="steps">
+          <li>Initialize all pages: PR = 1/N</li>
+          <li>Iteratively apply the PageRank formula to every page</li>
+          <li>Repeat until values converge (|PR_new − PR_old| &lt; ε)</li>
+          <li>Normalize final scores</li>
+        </ol>
+
+        <h4>Damping Factor</h4>
+        <p>The damping factor <span class="tag-inline">d = 0.85</span> models a random surfer: follow links with 85% probability, jump to any random page with 15% probability. This handles dangling pages and guarantees convergence.</p>
+
+        <div class="highlight-box accent">
+          <strong>Key Insight:</strong> PageRank computes the stationary distribution of a Markov chain where states are webpages and transitions are links. It is essentially a dominant eigenvector computation.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card" id="q2">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q2</span>
+        <span class="q-title">Compute entropy for a given probability distribution and explain its significance.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>Shannon Entropy Formula</h4>
+        <p>Entropy H(X) measures the average uncertainty or information content of a probability distribution.</p>
+
+        <div class="math-block">H(X) = −Σ P(xᵢ) × log₂ P(xᵢ)
+
+Unit: bits (log base 2)  |  nats (natural log)</div>
+
+        <h4>Worked Example — Fair Coin</h4>
+        <div class="math-block">P(H) = 0.5,  P(T) = 0.5
+
+H = −[0.5 × log₂(0.5) + 0.5 × log₂(0.5)]
+  = −[0.5 × (−1) + 0.5 × (−1)]
+  = 1 bit    ← maximum entropy (maximum uncertainty)</div>
+
+        <h4>Worked Example — Biased Coin</h4>
+        <div class="math-block">P(H) = 0.9,  P(T) = 0.1
+
+H = −[0.9 × log₂(0.9) + 0.1 × log₂(0.1)]
+  = −[0.9 × (−0.152) + 0.1 × (−3.322)]
+  ≈ 0.469 bits    ← lower uncertainty (outcome more predictable)</div>
+
+        <h4>Significance</h4>
+        <ul>
+          <li><strong>Information Theory:</strong> Minimum average bits needed to encode a message from this source</li>
+          <li><strong>Machine Learning (Decision Trees):</strong> Information Gain = reduction in entropy after a split</li>
+          <li><strong>Compression:</strong> Lower entropy → data is more compressible</li>
+          <li><strong>Cryptography:</strong> High entropy → output is unpredictable, more secure</li>
+        </ul>
+
+        <div class="highlight-box">
+          Entropy is <strong>maximum</strong> when all outcomes are equally likely (uniform distribution) and <strong>zero</strong> when the outcome is certain (one probability = 1).
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card" id="q3">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q3</span>
+        <span class="q-title">Differentiate KL Divergence and Cross Entropy.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <div class="math-block">Cross Entropy:  H(P,Q) = −Σ P(x) × log Q(x)
+KL Divergence:  D_KL(P‖Q) = Σ P(x) × log[P(x) / Q(x)]
+
+Relationship:   H(P,Q) = H(P) + D_KL(P‖Q)</div>
+
+        <table class="compare-table">
+          <thead>
+            <tr><th>Property</th><th class="col-a">KL Divergence</th><th class="col-b">Cross Entropy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Meaning</td><td class="col-a">How much P differs from Q (information lost using Q instead of P)</td><td class="col-b">Avg bits to encode samples from P using code designed for Q</td></tr>
+            <tr><td>Formula</td><td class="col-a">Σ P log(P/Q)</td><td class="col-b">−Σ P log Q</td></tr>
+            <tr><td>Minimum value</td><td class="col-a">0 when P = Q</td><td class="col-b">H(P) when P = Q</td></tr>
+            <tr><td>Symmetry</td><td class="col-a">Asymmetric: D(P‖Q) ≠ D(Q‖P)</td><td class="col-b">Also asymmetric</td></tr>
+            <tr><td>ML usage</td><td class="col-a">VAEs, distribution matching</td><td class="col-b">Classification loss function</td></tr>
+          </tbody>
+        </table>
+
+        <div class="highlight-box accent">
+          <strong>In neural network training:</strong> Minimizing cross entropy loss is equivalent to minimizing KL divergence between the true label distribution and model predictions, since H(P) is constant w.r.t. model parameters. That is why cross entropy is the standard classification loss.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card" id="q4">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q4</span>
+        <span class="q-title">Describe the PageRank algorithm and its applications.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <p>PageRank models the web as a directed graph and computes a probability distribution over pages, representing the likelihood that a random walker lands on a given page after infinitely many steps.</p>
+
+        <div class="math-block">Transition matrix A:  A[j][i] = 1/out_degree(i)  if link i→j, else 0
+Google Matrix:        M = d·A + (1−d)/N · 11ᵀ
+PageRank vector π:   π = Mπ  (stationary distribution, eigenvalue = 1)</div>
+
+        <p>The Google Matrix ensures the chain is ergodic (irreducible + aperiodic), guaranteeing convergence for any initial distribution via power iteration.</p>
+
+        <h4>Applications</h4>
+        <ul>
+          <li><strong>Web Search (Google):</strong> Ranking search result pages by authority</li>
+          <li><strong>Social Networks:</strong> Finding influential users on Twitter, LinkedIn</li>
+          <li><strong>Citation Analysis:</strong> Ranking scientific papers and authors</li>
+          <li><strong>Recommendation Systems:</strong> Identifying important items in product graphs</li>
+          <li><strong>Computational Biology:</strong> Ranking proteins in protein interaction networks</li>
+          <li><strong>Fraud Detection:</strong> Detecting suspicious nodes in transaction graphs</li>
+          <li><strong>Traffic Flow:</strong> Identifying key road intersections</li>
+        </ul>
+
+        <div class="highlight-box">
+          <strong>Convergence Guarantee:</strong> For the Google Matrix M, the Perron–Frobenius theorem guarantees a unique stationary distribution, reachable by power iteration (multiplying any vector by M repeatedly).
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span class="section-label">Convexity & Optimization</span><div class="section-line"></div></div>
+
+    <!-- Q5 -->
+    <div class="q-card" id="q5">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q5</span>
+        <span class="q-title">Define convex sets and convex functions with examples.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>Convex Set</h4>
+        <p>A set S ⊆ ℝⁿ is convex if the line segment joining any two points in S lies entirely within S.</p>
+
+        <div class="math-block">∀ x, y ∈ S and ∀ λ ∈ [0, 1]:   λx + (1−λ)y ∈ S</div>
+
+        <ul>
+          <li><strong>Convex:</strong> Circle, square, halfspace {x : aᵀx ≤ b}, ℝⁿ, any line segment</li>
+          <li><strong>Non-convex:</strong> Star shape, torus, set with a hole, a crescent</li>
+        </ul>
+
+        <h4>Convex Function</h4>
+        <p>A function f: ℝⁿ → ℝ is convex if its domain is convex and the function value lies at or below the chord between any two points.</p>
+
+        <div class="math-block">f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y)
+for all x, y ∈ dom(f) and λ ∈ [0, 1]
+
+Geometric meaning: The chord lies above or on the curve.</div>
+
+        <h4>Second-Order (Hessian) Condition</h4>
+        <div class="math-block">f convex          ⟺  ∇²f(x) ⪰ 0  (positive semi-definite Hessian)
+f strictly convex ⟺  ∇²f(x) ≻ 0  (positive definite Hessian)</div>
+
+        <table class="compare-table">
+          <thead><tr><th>Convex Functions</th><th>Non-Convex Functions</th></tr></thead>
+          <tbody>
+            <tr><td>f(x) = x²</td><td>f(x) = sin(x)</td></tr>
+            <tr><td>f(x) = eˣ</td><td>f(x) = x³</td></tr>
+            <tr><td>f(x) = |x|</td><td>f(x) = x⁴ − x²</td></tr>
+            <tr><td>f(x,y) = x² + y²</td><td>f(x) = −x²</td></tr>
+          </tbody>
+        </table>
+
+        <div class="highlight-box accent">
+          <strong>Why it matters in ML:</strong> Convex loss functions have no local minima that aren't global. Any gradient descent run will find the global optimum, making training reliable and reproducible.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-card" id="q6">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q6</span>
+        <span class="q-title">Explain the working principle of the gradient descent algorithm.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <p>Gradient descent is an iterative first-order optimization algorithm that minimizes a function by repeatedly stepping in the direction of steepest descent — the negative gradient.</p>
+
+        <h4>Intuition</h4>
+        <p>Imagine standing on a hilly landscape wanting to reach the lowest valley. At each step, you look around and walk in the steepest downhill direction. The step size is controlled by the learning rate η.</p>
+
+        <h4>Update Rule</h4>
+        <div class="math-block">θ_new = θ_old − η × ∇J(θ)
+
+where:
+  θ      = parameters (weights to optimize)
+  η      = learning rate (controls step size)
+  ∇J(θ) = gradient of the loss function w.r.t. θ</div>
+
+        <h4>Algorithm</h4>
+        <ol class="steps">
+          <li>Initialize θ randomly (or with zeros)</li>
+          <li>Compute gradient: ∇J(θ) = ∂J/∂θ</li>
+          <li>Update parameters: θ = θ − η·∇J(θ)</li>
+          <li>Repeat steps 2–3 until convergence: |J_new − J_old| &lt; ε</li>
+        </ol>
+
+        <h4>Effect of Learning Rate η</h4>
+        <ul>
+          <li><strong>Too small:</strong> Very slow convergence; many iterations needed</li>
+          <li><strong>Too large:</strong> Overshoots minimum; oscillates or diverges</li>
+          <li><strong>Optimal:</strong> Fast, smooth descent to minimum</li>
+        </ul>
+
+        <div class="highlight-box warn">
+          For <strong>non-convex</strong> functions (e.g., deep neural networks), gradient descent may get stuck in local minima or saddle points — never guaranteed to find the global minimum.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-card" id="q7">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q7</span>
+        <span class="q-title">Compare the convergence behaviour of Batch GD and Stochastic GD.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <div class="math-block">Batch GD:    θ = θ − η · (1/N) Σᵢ ∇L(θ; xᵢ, yᵢ)    [full dataset]
+SGD:         θ = θ − η · ∇L(θ; x_rand, y_rand)         [one sample]
+Mini-batch:  θ = θ − η · (1/B) Σ_{i∈B} ∇L(θ; xᵢ, yᵢ)  [batch of B]</div>
+
+        <table class="compare-table">
+          <thead><tr><th>Property</th><th class="col-a">Batch GD</th><th class="col-b">Stochastic GD</th></tr></thead>
+          <tbody>
+            <tr><td>Gradient computed on</td><td class="col-a">Entire dataset (N samples)</td><td class="col-b">One random sample per step</td></tr>
+            <tr><td>Update frequency</td><td class="col-a">Once per epoch</td><td class="col-b">N times per epoch</td></tr>
+            <tr><td>Convergence path</td><td class="col-a">Smooth, monotonically decreasing</td><td class="col-b">Noisy, oscillatory around minimum</td></tr>
+            <tr><td>Speed</td><td class="col-a">Slow per epoch (full pass)</td><td class="col-b">Fast updates, good early progress</td></tr>
+            <tr><td>Memory</td><td class="col-a">High — needs full dataset in RAM</td><td class="col-b">Very low — one sample at a time</td></tr>
+            <tr><td>Final convergence</td><td class="col-a">Reaches precise minimum</td><td class="col-b">Oscillates near minimum; use decay schedule</td></tr>
+            <tr><td>Escapes local minima</td><td class="col-a">No — gets trapped</td><td class="col-b">Yes — noise acts as regularization</td></tr>
+            <tr><td>Typical use</td><td class="col-a">Small datasets, convex problems</td><td class="col-b">Large-scale ML, online learning</td></tr>
+          </tbody>
+        </table>
+
+        <div class="highlight-box accent">
+          <strong>Mini-batch GD</strong> (batch size 32–512) is used universally in deep learning. It balances SGD's noisy-but-fast updates with BGD's stable, accurate gradients, and is GPU-parallelizable.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-card" id="q8">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q8</span>
+        <span class="q-title">What are the main features of the Beta-Binomial model?</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <p>The Beta-Binomial model is a Bayesian hierarchical model used when the success probability p is itself uncertain and modelled as a random variable — specifically drawn from a Beta distribution.</p>
+
+        <div class="math-block">Prior:      p ~ Beta(α, β)
+Likelihood: X | p ~ Binomial(n, p)
+Posterior:  p | X ~ Beta(α + k, β + n − k)
+
+where k = observed successes, n = total trials</div>
+
+        <h4>Main Features</h4>
+        <ul>
+          <li><strong>Conjugate prior:</strong> Beta is the conjugate prior for the Binomial. The posterior is also Beta — closed-form, no numerical integration or MCMC needed.</li>
+          <li><strong>Interpretable parameters:</strong> α = prior successes (pseudo-count), β = prior failures. Together they encode prior belief.</li>
+          <li><strong>Flexible priors:</strong>
+            <ul>
+              <li>Beta(1,1) = Uniform (completely uninformed)</li>
+              <li>Beta(5,5) = weakly centred at 0.5</li>
+              <li>Beta(10,2) = strong belief in high success rate</li>
+            </ul>
+          </li>
+          <li><strong>Bayesian updating is trivial:</strong> After observing k successes in n trials, simply increment α by k and β by (n−k).</li>
+          <li><strong>Posterior estimates:</strong>
+            <div class="math-block">Posterior Mean = (α + k) / (α + β + n)
+Posterior Mode = (α + k − 1) / (α + β + n − 2)</div>
+          </li>
+          <li><strong>Handles overdispersion:</strong> The marginal distribution of X integrates out p, yielding the Beta-Binomial distribution which allows more variance than standard Binomial.</li>
+        </ul>
+
+        <div class="highlight-box">
+          <strong>Example — A/B Testing:</strong> Estimating click-through rate. Prior: Beta(2,8) (expect ~20% CTR). After observing 10 clicks from 50 views: Posterior = Beta(12, 48). Posterior mean ≈ 20%.
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span class="section-label">Numerical Problems</span><div class="section-line"></div></div>
+
+    <!-- Q9 -->
+    <div class="q-card" id="q9">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q9</span>
+        <span class="q-title">Explain one iteration of gradient descent for f(x) = x² starting from x = 4 with η = 0.1.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>Given</h4>
+        <div class="math-block">f(x) = x²,   x₀ = 4,   η = 0.1</div>
+
+        <ol class="steps">
+          <li>
+            <div><strong>Compute gradient (derivative)</strong><br>
+            f′(x) = 2x<br>
+            At x₀ = 4:  f′(4) = 2 × 4 = <strong>8</strong></div>
+          </li>
+          <li>
+            <div><strong>Apply update rule</strong><br>
+            x₁ = x₀ − η × f′(x₀)<br>
+            x₁ = 4 − 0.1 × 8<br>
+            x₁ = 4 − 0.8 = <strong>3.2</strong></div>
+          </li>
+          <li>
+            <div><strong>Verify improvement</strong><br>
+            f(x₀) = 4² = <strong>16</strong><br>
+            f(x₁) = 3.2² = <strong>10.24</strong><br>
+            Loss reduced by 5.76 ✓</div>
+          </li>
+        </ol>
+
+        <div class="math-block">Iteration trace (x converges to 0):
+x₀ = 4.0  → f = 16.0
+x₁ = 3.2  → f = 10.24
+x₂ = 2.56 → f = 6.55
+x₃ = 2.05 → f = 4.19
+...
+x* = 0    → f = 0   (true minimum)</div>
+
+        <div class="highlight-box accent">
+          <strong>Convergence pattern:</strong> Each step multiplies x by (1 − 2η) = (1 − 0.2) = 0.8. So x_n = 4 × (0.8)ⁿ → 0 geometrically. Convergence is guaranteed since η &lt; 1/L where L = 2 (Lipschitz constant of gradient).
+        </div>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q-card" id="q10">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q10</span>
+        <span class="q-title">Derive the gradient update rule for linear regression using mean squared error loss.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>Setup</h4>
+        <div class="math-block">Model:    ŷᵢ = θᵀxᵢ  (or in matrix form: ŷ = Xθ)
+MSE Loss: J(θ) = (1/2N) Σᵢ (ŷᵢ − yᵢ)²
+         = (1/2N) Σᵢ (θᵀxᵢ − yᵢ)²</div>
+
+        <h4>Derivation — Gradient w.r.t. θⱼ</h4>
+        <ol class="steps">
+          <li>
+            <div>Differentiate J(θ) w.r.t. θⱼ using chain rule:<br>
+            ∂J/∂θⱼ = (1/N) Σᵢ (θᵀxᵢ − yᵢ) × xᵢⱼ</div>
+          </li>
+          <li>
+            <div>Recognize (θᵀxᵢ − yᵢ) as the prediction error (ŷᵢ − yᵢ), so:<br>
+            ∂J/∂θⱼ = (1/N) Σᵢ (ŷᵢ − yᵢ) × xᵢⱼ</div>
+          </li>
+          <li>
+            <div>In compact matrix form:<br>
+            ∇J(θ) = (1/N) Xᵀ(Xθ − y) = (1/N) Xᵀ(ŷ − y)</div>
+          </li>
+        </ol>
+
+        <h4>Gradient Update Rule</h4>
+        <div class="math-block">θ ← θ − η · ∇J(θ)
+θ ← θ − (η/N) · Xᵀ(Xθ − y)
+
+Per-weight form:
+θⱼ ← θⱼ − (η/N) · Σᵢ (ŷᵢ − yᵢ) · xᵢⱼ</div>
+
+        <h4>Closed-Form Solution (Normal Equation)</h4>
+        <div class="math-block">Set ∇J(θ) = 0:
+Xᵀ(Xθ − y) = 0
+XᵀXθ = Xᵀy
+θ* = (XᵀX)⁻¹ Xᵀy    ← exact solution if XᵀX is invertible</div>
+
+        <div class="highlight-box">
+          MSE loss for linear regression is a convex quadratic bowl — a single global minimum exists. Gradient descent always reaches it. Normal equation gives it directly but requires inverting XᵀX (O(n³) cost), so GD is preferred for large-scale data.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="q-card" id="q11">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q11</span>
+        <span class="q-title">Check whether f(x, y) = x² + y² is convex and justify your answer.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>Method 1: Hessian Test</h4>
+
+        <ol class="steps">
+          <li>
+            <div>Compute first partial derivatives:<br>
+            ∂f/∂x = 2x,   ∂f/∂y = 2y</div>
+          </li>
+          <li>
+            <div>Compute second partial derivatives:<br>
+            ∂²f/∂x² = 2,   ∂²f/∂y² = 2,   ∂²f/∂x∂y = 0</div>
+          </li>
+          <li>
+            <div>Form the Hessian matrix:
+            <div class="math-block">H = | 2  0 |
+    | 0  2 |  =  2I</div>
+            </div>
+          </li>
+          <li>
+            <div>Check positive semi-definiteness via principal minors:<br>
+            H₁ = 2 &gt; 0 ✓<br>
+            H₂ = det(H) = 4 − 0 = 4 &gt; 0 ✓<br>
+            → H is <strong>positive definite</strong></div>
+          </li>
+        </ol>
+
+        <div class="math-block">Eigenvalues: λ₁ = λ₂ = 2 > 0
+∴ ∇²f ≻ 0  →  f is STRICTLY CONVEX ✓</div>
+
+        <h4>Method 2: Definition Verification</h4>
+        <div class="math-block">Let p=(x₁,y₁), q=(x₂,y₂), λ ∈ [0,1]
+f(λp + (1−λ)q) = (λx₁+(1−λ)x₂)² + (λy₁+(1−λ)y₂)²
+
+By convexity of (·)²:
+(λa + (1−λ)b)² ≤ λa² + (1−λ)b²
+
+∴ f(λp+(1−λ)q) ≤ λf(p) + (1−λ)f(q) ✓</div>
+
+        <div class="highlight-box accent">
+          <strong>Conclusion:</strong> f(x,y) = x² + y² is <strong>strictly convex</strong>. It is a paraboloid opening upward, with a unique global minimum at (0, 0) where f = 0. Gradient descent on this function always converges to (0,0).
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span class="section-label">Bayesian Computation & MCMC</span><div class="section-line"></div></div>
+
+    <!-- Q12 -->
+    <div class="q-card" id="q12">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q12</span>
+        <span class="q-title">Explain the concept of Markov Chain Monte Carlo and its role in Bayesian computation.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <p>Markov Chain Monte Carlo (MCMC) is a family of algorithms for drawing samples from probability distributions that cannot be sampled from directly — especially high-dimensional, intractable posterior distributions in Bayesian inference.</p>
+
+        <h4>Why MCMC is Needed in Bayesian Inference</h4>
+        <div class="math-block">Posterior:  P(θ | X) = P(X | θ) × P(θ) / P(X)
+
+Normalising constant:
+P(X) = ∫ P(X | θ) P(θ) dθ  ← intractable for complex models</div>
+
+        <p>For non-conjugate models or high-dimensional parameters, this integral has no closed form. MCMC draws samples from P(θ|X) without ever computing P(X).</p>
+
+        <h4>Core Idea</h4>
+        <p>Construct a Markov chain whose stationary distribution equals the target posterior. Run the chain long enough — collected samples will approximate the posterior distribution.</p>
+
+        <h4>Metropolis-Hastings Algorithm</h4>
+        <ol class="steps">
+          <li>Start at arbitrary θ₀</li>
+          <li>Propose θ* ~ q(θ* | θₜ) from a proposal distribution</li>
+          <li>Compute acceptance ratio:  A = min(1,  [P(θ*)·q(θₜ|θ*)] / [P(θₜ)·q(θ*|θₜ)])</li>
+          <li>Accept θ* with probability A; else remain at θₜ</li>
+          <li>Repeat; discard early "burn-in" samples before collecting</li>
+        </ol>
+
+        <h4>Role in Bayesian Computation</h4>
+        <ul>
+          <li>Enables posterior inference when no conjugate prior exists</li>
+          <li>Provides full posterior samples, not just point estimates (mean/MAP)</li>
+          <li>Enables uncertainty quantification: credible intervals, predictive distributions</li>
+          <li>Powers probabilistic programming systems: Stan, PyMC, NumPyro, Edward</li>
+        </ul>
+
+        <div class="highlight-box warn">
+          <strong>Limitations:</strong> MCMC mixes slowly in high dimensions, requires burn-in and thinning, and has high computational cost. Modern alternatives: Variational Inference (VI), Normalizing Flows, Hamiltonian Monte Carlo (HMC/NUTS).
+        </div>
+      </div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="q-card" id="q13">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q13</span>
+        <span class="q-title">Implement Bayesian inference for a coin toss experiment with Beta prior and Binomial likelihood.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>Problem Setup</h4>
+        <p>Estimate the bias p of a coin (probability of heads). We start with a prior belief and update it after observing data.</p>
+
+        <div class="math-block">Unknown:    p = P(Heads)  ∈ [0, 1]
+Prior:      p ~ Beta(α, β)
+Likelihood: X | p ~ Binomial(n, p)
+Goal:       Compute posterior P(p | X)</div>
+
+        <h4>Bayesian Update — Step by Step</h4>
+        <ol class="steps">
+          <li>
+            <div><strong>Choose prior:</strong> Beta(α=2, β=2) → weakly believe coin is fair (prior mean = 0.5)</div>
+          </li>
+          <li>
+            <div><strong>Observe data:</strong> Flip coin 20 times, get k = 14 heads, 6 tails</div>
+          </li>
+          <li>
+            <div><strong>Apply conjugate update rule:</strong><br>
+            Posterior = Beta(α + k, β + n − k)<br>
+            = Beta(2+14, 2+6) = <strong>Beta(16, 8)</strong></div>
+          </li>
+          <li>
+            <div><strong>Compute posterior summaries:</strong>
+            <div class="math-block">Posterior Mean = (α+k) / (α+β+n) = 16/24 ≈ 0.667
+Posterior Mode = (α+k−1) / (α+β+n−2) = 15/22 ≈ 0.682
+MLE estimate   = k/n = 14/20 = 0.70</div>
+            </div>
+          </li>
+        </ol>
+
+        <div class="math-block">Prior:     Beta(2, 2)  → Mean = 0.50  (uninformative)
+Posterior: Beta(16, 8) → Mean ≈ 0.667 (shifted toward data)
+95% Credible Interval: approximately [0.46, 0.84]</div>
+
+        <h4>Sequential / Online Updating</h4>
+        <p>The posterior from one batch becomes the prior for the next. Each new head increments α by 1; each tail increments β by 1. This is the power of conjugacy.</p>
+
+        <div class="highlight-box accent">
+          <strong>Key insight:</strong> As n → ∞, the posterior mean converges to the MLE k/n, and the prior becomes negligible. With small data, the prior dominates and regularizes the estimate — preventing overfitting to few observations.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="q-card" id="q14">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q14</span>
+        <span class="q-title">Explain how MCMC sampling helps in approximating complex posterior distributions.</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-body">
+        <h4>The Challenge of Complex Posteriors</h4>
+        <p>In realistic Bayesian models, the posterior P(θ|X) can be:</p>
+        <ul>
+          <li>High-dimensional (thousands of latent variables)</li>
+          <li>Multi-modal (multiple peaks, e.g. mixture models)</li>
+          <li>Non-conjugate (posterior not in a standard family)</li>
+          <li>Analytically intractable (integral over θ has no closed form)</li>
+        </ul>
+
+        <h4>How MCMC Approximates the Posterior</h4>
+        <p>Instead of computing P(θ|X) analytically, MCMC generates a sequence of samples θ₁, θ₂, ..., θₙ that are distributed according to P(θ|X). These samples then approximate any posterior quantity:</p>
+
+        <div class="math-block">Posterior expectation: E[f(θ)|X] ≈ (1/N) Σ f(θᵢ)
+Posterior probability: P(a≤θ≤b|X) ≈ #{samples in [a,b]} / N
+Credible interval:     Sort samples, take middle 95%</div>
+
+        <h4>Why a Markov Chain Works (Ergodic Theorem)</h4>
+        <ol class="steps">
+          <li>Construct a Markov chain with P(θ|X) as its unique stationary distribution</li>
+          <li>By the ergodic theorem, time averages → ensemble averages as N → ∞</li>
+          <li>After a burn-in period, all samples are approximately from the true posterior</li>
+          <li>Thinning (keep every kᵗʰ sample) reduces autocorrelation between samples</li>
+        </ol>
+
+        <h4>Common MCMC Variants</h4>
+        <table class="compare-table">
+          <thead><tr><th>Method</th><th>Key Idea</th><th>Best For</th></tr></thead>
+          <tbody>
+            <tr><td>Metropolis-Hastings</td><td>Random walk proposals + accept/reject</td><td>General, low-dim problems</td></tr>
+            <tr><td>Gibbs Sampling</td><td>Sample each variable conditioned on all others</td><td>When full conditionals are known</td></tr>
+            <tr><td>HMC</td><td>Simulates Hamiltonian dynamics using gradient info</td><td>High-dim, smooth posteriors</td></tr>
+            <tr><td>NUTS</td><td>Auto-tuned HMC (no U-Turn Sampler)</td><td>Default in Stan and PyMC</td></tr>
+          </tbody>
+        </table>
+
+        <div class="highlight-box accent">
+          <strong>Practical Impact:</strong> In Bayesian neural networks, MCMC samples give a full distribution over weights — enabling uncertainty quantification. Instead of a single prediction, the model outputs a distribution over predictions, capturing both aleatoric and epistemic uncertainty.
+        </div>
+
+        <div class="highlight-box warn">
+          <strong>Diagnostics needed:</strong> Always check R-hat statistic (convergence), effective sample size (ESS), and trace plots before trusting MCMC results. Poor mixing = unreliable posterior estimates.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    ring.style.left = mx + 'px';
+    ring.style.top = my + 'px';
+  });
+
+  // Scroll progress
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('progressBar').style.width = (scrolled / total * 100) + '%';
+
+    // Active nav highlight
+    document.querySelectorAll('.q-card').forEach(card => {
+      const rect = card.getBoundingClientRect();
+      if (rect.top < 200 && rect.bottom > 0) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const a = document.querySelector(`.nav-item[href="#${card.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  });
+
+  function toggle(header) {
+    header.parentElement.classList.toggle('open');
+  }
+
+  function expandAll() {
+    document.querySelectorAll('.q-card').forEach(c => c.classList.add('open'));
+  }
+
+  function collapseAll() {
+    document.querySelectorAll('.q-card').forEach(c => c.classList.remove('open'));
+  }
+
+  // Stagger card animations
+  document.querySelectorAll('.q-card').forEach((card, i) => {
+    card.style.animationDelay = (i * 0.05) + 's';
+  });
+</script>
+</body>
+</html>
